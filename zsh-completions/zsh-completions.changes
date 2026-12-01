@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Tue Dec  1 13:52:00 UTC 2026 - Chris Coutinho <chrisbcoutinho@gmail.com>
+
+- Own /usr/share/zsh and its site-functions directory, which the
+  OBS filelist check requires
+
+-------------------------------------------------------------------
 Tue Dec  1 13:26:45 UTC 2026 - Chris Coutinho <chrisbcoutinho@gmail.com>
 
 - Initial package of zsh-completions 0.36.0, replacing the deleted
