@@ -1,0 +1,26 @@
+# Based on upstream systemd/smartctl_exporter.service, plus an
+# EnvironmentFile so flags can be set without overriding the unit.
+[Unit]
+Description=Prometheus exporter for S.M.A.R.T. disk metrics
+Documentation=https://github.com/prometheus-community/smartctl_exporter
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+# smartctl needs raw access to the block devices.
+User=root
+Group=root
+EnvironmentFile=-/etc/default/smartctl_exporter
+ExecStart=/usr/bin/smartctl_exporter $SMARTCTL_EXPORTER_OPTS
+SyslogIdentifier=smartctl_exporter
+Restart=on-failure
+RestartSec=5s
+# Root is needed for the devices, but nothing else: the exporter writes no
+# files. PrivateDevices must stay off, or smartctl cannot see the disks.
+NoNewPrivileges=true
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

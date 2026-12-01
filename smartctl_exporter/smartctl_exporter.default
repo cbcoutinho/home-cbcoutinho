@@ -1,0 +1,3 @@
+# Command line flags for smartctl_exporter; see `smartctl_exporter --help`.
+# Example: SMARTCTL_EXPORTER_OPTS="--smartctl.interval=120s --web.listen-address=:9633"
+SMARTCTL_EXPORTER_OPTS=""
