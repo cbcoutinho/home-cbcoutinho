@@ -46,6 +46,9 @@ sync_master:
         package: gcx
     - trigger_services:
         project: home:cbcoutinho
+        package: argo-workflows
+    - trigger_services:
+        project: home:cbcoutinho
         package: smartctl_exporter
     - trigger_services:
         project: home:cbcoutinho
@@ -73,6 +76,10 @@ build_pull_request:
     - branch_package:
         source_project: home:cbcoutinho
         source_package: gcx
+        target_project: home:cbcoutinho
+    - branch_package:
+        source_project: home:cbcoutinho
+        source_package: argo-workflows
         target_project: home:cbcoutinho
     - branch_package:
         source_project: home:cbcoutinho
