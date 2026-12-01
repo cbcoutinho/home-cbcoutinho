@@ -1,0 +1,6 @@
+-------------------------------------------------------------------
+Tue Dec  1 13:26:45 UTC 2026 - Chris Coutinho <chrisbcoutinho@gmail.com>
+
+- Initial package of zsh-syntax-highlighting 0.8.0, replacing the deleted
+  shells:zsh-users:zsh-syntax-highlighting project
+
