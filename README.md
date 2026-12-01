@@ -6,21 +6,40 @@ level directory listed in [`_manifest`](_manifest) is a package.
 
 ## Adding a package
 
-**It takes two merges, in this order.** Doing it in one breaks syncing for the
-whole project — see below.
+**It takes two merges, with a manual OBS step in between.** Doing it in one
+merge breaks syncing for the whole project — see below.
 
 1. **Add the package, and merge that on its own.** Create the directory with
    its `_service`, spec, `.changes` and rpmlintrc, add it to `_manifest`, and
-   generate the committed artifacts with `tools/obs-refresh <package>`. Merging
-   this is what makes OBS create the package: the project level scm bridge runs
-   on the master push and reconciles the package list against `_manifest`, in
-   both directions. Confirm before continuing:
+   generate the committed artifacts with `tools/obs-refresh <package>`.
+
+2. **Make OBS create the package.** Merging does *not* do this. Only the
+   project level scm sync reads `_manifest`, and a GitHub push does not run
+   it: OBS only implements project level push notifications for Gitea, and the
+   push webhook here re-syncs existing packages, never the project. Nor can
+   you create the package by hand — OBS refuses with
+   `home:cbcoutinho is controlled by obs-scm`.
+
+   What does run the project sync is changing the `<scmsync>` URL in the
+   project meta. Re-saving it unchanged, or editing other parts of the meta,
+   does nothing. Alternate between two equivalent spellings of the URL, with
+   and without the `.git` suffix:
 
    ```bash
+   osc meta prj -e home:cbcoutinho
+   #   <scmsync>https://github.com/cbcoutinho/home-cbcoutinho.git#master</scmsync>
+   # <-> <scmsync>https://github.com/cbcoutinho/home-cbcoutinho#master</scmsync>
+   ```
+
+   The sync is reconciled against `_manifest` in both directions, so it also
+   drops packages that were removed from it. Confirm before continuing:
+
+   ```bash
+   osc ls home:cbcoutinho
    osc results home:cbcoutinho <package>
    ```
 
-2. **Then add the package to [`.obs/workflows.yml`](.obs/workflows.yml), in a
+3. **Then add the package to [`.obs/workflows.yml`](.obs/workflows.yml), in a
    second pull request.** Until this lands, the package builds but never
    re-syncs — a version bump reaches git and stops there.
 
@@ -42,7 +61,11 @@ the project just quietly keeps building an older commit. `trigger_services`
 cannot create a package, only re-sync one that exists, so listing a package
 there in the same merge that adds it is always backwards.
 
-This happened in #20, and took #21 and #22 to unpick.
+This happened in #20, and took #21 and #22 to unpick. #22 also concluded that
+the master push for #21 had created gcx; it had not. The project sync that
+created it ran a day earlier, most likely triggered by hand. That mistake is why this
+section used to say that merging was enough, and why smartctl_exporter (#53)
+sat merged but unregistered until the `<scmsync>` change above.
 
 ### Local checks
 

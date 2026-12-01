@@ -22,16 +22,20 @@
 #
 # The package list itself comes from _manifest, and only the PROJECT level scm
 # bridge acts on it -- the per package trigger_services below cannot create a
-# package. That bridge runs on a master push that OBS accepts, and honours
-# _manifest in both directions: merging PR #21 created gcx and dropped the
-# stale tools package in the same push. So adding a package is two merges:
+# package. A GitHub push does NOT run that bridge (OBS only implements project
+# level push notifications for Gitea). What does run it is changing the
+# <scmsync> URL in the project meta; see "Adding a package" in README.md.
+# (An earlier version of this comment claimed merging PR #21 created gcx. It
+# did not -- a hand-triggered project sync the day before did.) So adding a
+# package is:
 #
-#   1. Add the directory and its _manifest entry, and merge that. The master
-#      push creates the package on OBS -- confirm with `osc results`.
-#   2. Only then add the steps below, in a second pull request.
+#   1. Add the directory and its _manifest entry, and merge that.
+#   2. Change the project's <scmsync> URL so the project sync runs and creates
+#      the package -- confirm with `osc ls` / `osc results`.
+#   3. Only then add the steps below, in a second pull request.
 #
-# Doing both at once is what broke sync in PR #20: the steps referenced a
-# package that the very same push had not created yet.
+# Doing 1 and 3 at once is what broke sync in PR #20: the steps referenced a
+# package OBS did not have yet.
 sync_master:
   steps:
     - trigger_services:
@@ -40,6 +44,9 @@ sync_master:
     - trigger_services:
         project: home:cbcoutinho
         package: gcx
+    - trigger_services:
+        project: home:cbcoutinho
+        package: smartctl_exporter
   filters:
     event: push
     branches:
@@ -57,6 +64,10 @@ build_pull_request:
     - branch_package:
         source_project: home:cbcoutinho
         source_package: gcx
+        target_project: home:cbcoutinho
+    - branch_package:
+        source_project: home:cbcoutinho
+        source_package: smartctl_exporter
         target_project: home:cbcoutinho
   filters:
     event: pull_request
