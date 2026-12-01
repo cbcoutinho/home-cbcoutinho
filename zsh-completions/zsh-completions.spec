@@ -48,6 +48,9 @@ rm %{buildroot}%{_datadir}/zsh/site-functions/_direnv
 %files
 %license LICENSE
 %doc README.md
+# Shared with zsh and every *-zsh-completion package; OBS rejects unowned dirs.
+%dir %{_datadir}/zsh
+%dir %{_datadir}/zsh/site-functions
 %{_datadir}/zsh/site-functions/_*
 
 %changelog

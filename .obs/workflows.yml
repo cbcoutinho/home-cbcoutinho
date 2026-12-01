@@ -47,6 +47,15 @@ sync_master:
     - trigger_services:
         project: home:cbcoutinho
         package: smartctl_exporter
+    - trigger_services:
+        project: home:cbcoutinho
+        package: zsh-autosuggestions
+    - trigger_services:
+        project: home:cbcoutinho
+        package: zsh-completions
+    - trigger_services:
+        project: home:cbcoutinho
+        package: zsh-syntax-highlighting
   filters:
     event: push
     branches:
@@ -68,6 +77,18 @@ build_pull_request:
     - branch_package:
         source_project: home:cbcoutinho
         source_package: smartctl_exporter
+        target_project: home:cbcoutinho
+    - branch_package:
+        source_project: home:cbcoutinho
+        source_package: zsh-autosuggestions
+        target_project: home:cbcoutinho
+    - branch_package:
+        source_project: home:cbcoutinho
+        source_package: zsh-completions
+        target_project: home:cbcoutinho
+    - branch_package:
+        source_project: home:cbcoutinho
+        source_package: zsh-syntax-highlighting
         target_project: home:cbcoutinho
   filters:
     event: pull_request
