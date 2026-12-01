@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<!-- vim: set ft=xml: -->
+<services>
+  <!-- Fetch upstream sources into zsh-syntax-highlighting-<version>.obscpio.
+       Run locally with `tools/obs-refresh zsh-syntax-highlighting`; the
+       resulting .obscpio and .obsinfo are committed to git, since this
+       project is sourced from git via scmsync. Upstream tags carry no "v"
+       prefix. -->
+  <service name="obs_scm" mode="manual">
+    <param name="url">https://github.com/zsh-users/zsh-syntax-highlighting.git</param>
+    <param name="scm">git</param>
+    <param name="revision">refs/tags/0.8.0</param>
+    <param name="versionformat">@PARENT_TAG@</param>
+    <param name="changesgenerate">disable</param>
+    <param name="exclude">.git</param>
+  </service>
+  <service name="set_version" mode="manual"/>
+  <!-- Unpack the .obscpio into a tarball inside the build root. -->
+  <service name="tar" mode="buildtime"/>
+  <service name="recompress" mode="buildtime">
+    <param name="file">zsh-syntax-highlighting-*.tar</param>
+    <param name="compression">gz</param>
+  </service>
+</services>

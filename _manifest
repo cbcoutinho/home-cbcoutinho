@@ -13,3 +13,6 @@ packages:
   - process-exporter
   - gcx
   - smartctl_exporter
+  - zsh-autosuggestions
+  - zsh-completions
+  - zsh-syntax-highlighting
