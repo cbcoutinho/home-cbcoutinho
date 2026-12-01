@@ -20,8 +20,9 @@ Name:           zsh-completions
 Version:        0.36.0
 Release:        0
 Summary:        Additional completion definitions for Zsh
-# Each completion carries its own header; they are MIT or BSD-3-Clause.
-License:        BSD-3-Clause AND MIT
+# Each completion carries its own header: MIT or BSD-3-Clause, plus _cf and
+# _hledger under Apache-2.0.
+License:        Apache-2.0 AND BSD-3-Clause AND MIT
 URL:            https://github.com/zsh-users/zsh-completions
 Source0:        %{name}-%{version}.tar.gz
 Requires:       zsh
