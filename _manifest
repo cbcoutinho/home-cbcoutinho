@@ -11,3 +11,4 @@
 packages:
   - process-exporter
   - gcx
+  - smartctl_exporter
