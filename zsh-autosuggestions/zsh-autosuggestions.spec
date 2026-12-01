@@ -35,7 +35,7 @@ completions, in the style of the fish shell. Enable it by sourcing
 %autosetup -p1
 
 %build
-# The release tarball already ships the built zsh-autosuggestions.zsh.
+# Upstream commits the built zsh-autosuggestions.zsh at each tag.
 
 %install
 install -D -m0644 %{name}.zsh %{buildroot}%{_datadir}/%{name}/%{name}.zsh
