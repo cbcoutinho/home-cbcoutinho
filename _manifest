@@ -12,6 +12,7 @@
 packages:
   - process-exporter
   - gcx
+  - argo-workflows
   - smartctl_exporter
   - zsh-autosuggestions
   - zsh-completions
