@@ -80,6 +80,11 @@ BuildRequires:  pkgconfig(zlib)
 # Debian packaging, so it is tied to no particular Ruby ABI.
 Requires:       ruby
 Requires:       sox
+# Qt's library dependencies only say Qt_6, but point releases add symbols:
+# built against 6.12.1, the GUI died on 6.12.0 with "undefined symbol:
+# _ZN5QMenu11resizeEventEP12QResizeEvent". So require at least the Qt it was
+# built with. libQt6Widgets6 pins the rest of qt6-base; qt6-svg is separate.
+%requires_ge    libQt6Widgets6 libQt6Svg6
 
 %description
 Sonic Pi is a code-based music creation and performance tool. It is simple
