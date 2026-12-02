@@ -94,3 +94,15 @@ access and `obs-service-go_modules` only runs in manual mode.
 
 That workflow's Go version is shared by every package, so it has to be new
 enough for the newest `go.mod` in the repo.
+
+### sonic-pi is the exception
+
+Its sources (~280 MB with the SuperSonic submodule) are too large for git, so
+there is no `.obscpio`. The spec names upstream tarball URLs, which
+`download_files` fetches on the OBS server, and only the Rust `vendor.tar.zst`
+is committed. Renovate bumps the spec's `Version` (marked by a `# renovate:`
+comment); the obs-refresh workflow then runs `tools/sonic-pi-pins`, which
+re-derives the SuperSonic, Ableton Link and asio pins that tag implies, and
+`tools/obs-refresh sonic-pi` to regenerate the vendor tarball. To do it by
+hand, run the same two tools (the second needs `obs-service-download_files`
+and `obs-service-cargo`).

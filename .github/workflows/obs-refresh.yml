@@ -12,6 +12,8 @@ on:
   pull_request:
     paths:
       - "*/_service"
+      # sonic-pi has no obs_scm revision; Renovate bumps its spec's Version.
+      - "*/*.spec"
 
 # Pushing with PERSONAL_ACCESS_TOKEN rather than GITHUB_TOKEN is deliberate:
 # commits made with GITHUB_TOKEN do not re-trigger workflows, and the OBS pull
@@ -31,7 +33,8 @@ jobs:
           zypper --non-interactive install --no-recommends \
             git python3 go zstd cpio tar gzip \
             rpm-build systemd-rpm-macros \
-            obs-service-obs_scm obs-service-set_version obs-service-go_modules
+            obs-service-obs_scm obs-service-set_version obs-service-go_modules \
+            obs-service-download_files obs-service-cargo
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -44,10 +47,25 @@ jobs:
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git fetch --quiet origin "${{ github.base_ref }}"
-          packages=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" \
-            | grep -E '^[^/]+/_service$' | cut -d/ -f1 | sort -u | tr '\n' ' ')
+          changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+          # A spec change only counts for packages without an .obscpio, whose
+          # version lives there; elsewhere the revision is in _service.
+          packages=$(
+            { echo "$changed" | grep -E '^[^/]+/_service$' | cut -d/ -f1
+              for spec in $(echo "$changed" | grep -E '^[^/]+/[^/]+\.spec$'); do
+                pkg=${spec%%/*}
+                [ -e "$pkg/$pkg.obsinfo" ] || echo "$pkg"
+              done
+            } | sort -u | tr '\n' ' ')
           echo "packages=${packages}" >> "$GITHUB_OUTPUT"
           echo "Changed packages: ${packages:-none}"
+
+      - name: Re-derive sonic-pi's pinned submodule commits
+        # Space-padded, so a future sonic-pi-extras would not match.
+        if: contains(format(' {0} ', steps.changed.outputs.packages), ' sonic-pi ')
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ./tools/sonic-pi-pins sonic-pi
 
       - name: Regenerate source and vendor artifacts
         if: steps.changed.outputs.packages != ''
@@ -61,6 +79,12 @@ jobs:
         if: steps.changed.outputs.packages != ''
         run: |
           for package in ${{ steps.changed.outputs.packages }}; do
+            # Packages without an .obscpio (sonic-pi) need a full Qt and
+            # audio build root; the OBS pull request build covers them.
+            if [ ! -e "$package/$package.obsinfo" ]; then
+              echo "$package: skipped, verified by the OBS pull request build"
+              continue
+            fi
             ./tools/obs-build "$package"
           done
 

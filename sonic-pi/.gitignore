@@ -1,0 +1,5 @@
+# Upstream tarballs fetched by download_files (OBS fetches its own copy on
+# the server). Only vendor.tar.zst is committed: the sources are far too large
+# for git, see _service.
+*.tar.gz
+.osc/
