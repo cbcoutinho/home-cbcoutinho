@@ -12,21 +12,27 @@ set -euo pipefail
 
 pkgdir=$(realpath "${1%/}")
 name=$(basename "$pkgdir")
-version=$(sed -n 's/^version: *//p' "$pkgdir/$name.obsinfo")
-
-if [[ -z $version ]]; then
-    echo "$name: no version in $name.obsinfo -- run tools/obs-refresh first" >&2
-    exit 1
-fi
 
 topdir=$(mktemp -d)
 trap 'rm -rf "$topdir"' EXIT
 mkdir -p "$topdir"/{SOURCES,SPECS,BUILD,RPMS,SRPMS}
 
-# What the buildtime tar and recompress services would produce.
-mkdir "$topdir/unpack"
-(cd "$topdir/unpack" && cpio -idm --quiet) < "$pkgdir/$name-$version.obscpio"
-tar -czf "$topdir/SOURCES/$name-$version.tar.gz" -C "$topdir/unpack" "$name-$version"
+if [[ -e $pkgdir/$name.obsinfo ]]; then
+    version=$(sed -n 's/^version: *//p' "$pkgdir/$name.obsinfo")
+    # What the buildtime tar and recompress services would produce.
+    mkdir "$topdir/unpack"
+    (cd "$topdir/unpack" && cpio -idm --quiet) < "$pkgdir/$name-$version.obscpio"
+    tar -czf "$topdir/SOURCES/$name-$version.tar.gz" -C "$topdir/unpack" "$name-$version"
+else
+    # No .obscpio: the spec names upstream tarball URLs, which
+    # tools/obs-refresh downloads into the package directory (sonic-pi).
+    version=$(rpmspec -q --srpm --qf '%{version}' "$pkgdir/$name.spec")
+fi
+
+if [[ -z $version ]]; then
+    echo "$name: no version found -- run tools/obs-refresh first" >&2
+    exit 1
+fi
 
 # Everything else the spec references comes straight from the package directory.
 find "$pkgdir" -maxdepth 1 -type f \

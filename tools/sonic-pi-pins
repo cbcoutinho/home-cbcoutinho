@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Re-derive the sources sonic-pi's Version pins, after a version bump.
+
+Renovate bumps only `Version:` in sonic-pi.spec. The tag in turn pins the
+SuperSonic submodule commit, SuperSonic's CMakeLists.txt pins an Ableton Link
+tag, and Link pins its asio submodule commit, none of which Renovate can follow.
+This looks all three up on GitHub and rewrites the spec's %defines and the
+SuperSonic tarball name in _service, and adds a .changes entry. Run tools/obs-refresh sonic-pi afterwards
+to download the tarballs and regenerate vendor.tar.zst.
+
+Usage: tools/sonic-pi-pins [package dir, default: sonic-pi]
+Set GITHUB_TOKEN to avoid the anonymous API rate limit.
+"""
+
+import json
+import os
+import pathlib
+import re
+import sys
+import time
+import urllib.request
+
+CHANGELOG_AUTHOR = os.environ.get(
+    "OBS_CHANGELOG_AUTHOR", "Chris Coutinho <chrisbcoutinho@gmail.com>"
+)
+
+
+def get(url):
+    headers = {"User-Agent": "home-cbcoutinho-sonic-pi-pins"}
+    if os.environ.get("GITHUB_TOKEN"):
+        headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers)) as r:
+        return r.read().decode()
+
+
+def submodule(repo, path, ref):
+    """Return (owner/repo, commit) of the submodule at path in repo@ref."""
+    info = json.loads(get(f"https://api.github.com/repos/{repo}/contents/{path}?ref={ref}"))
+    if info.get("type") != "submodule":
+        sys.exit(f"{repo}@{ref}: {path} is not a submodule")
+    url = re.sub(r"(\.git)?/?$", "", info["submodule_git_url"])
+    return url.split("github.com/", 1)[1], info["sha"]
+
+
+def replace(text, pattern, value, what):
+    new, n = re.subn(pattern, lambda m: m.group(1) + value, text, flags=re.M)
+    if n != 1:
+        sys.exit(f"expected one {what} line, found {n}")
+    return new
+
+
+def main():
+    pkgdir = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "sonic-pi")
+    spec_path, service_path = pkgdir / "sonic-pi.spec", pkgdir / "_service"
+    spec, service = spec_path.read_text(), service_path.read_text()
+
+    version = re.search(r"^Version:\s*(\S+)", spec, re.M).group(1)
+    ss_repo, ss_commit = submodule("sonic-pi-net/sonic-pi", "app/external/supersonic", f"v{version}")
+    cmake = get(f"https://raw.githubusercontent.com/{ss_repo}/{ss_commit}/CMakeLists.txt")
+    m = re.search(r"GIT_REPOSITORY\s+https://github\.com/Ableton/link\.git\s+GIT_TAG\s+(\S+)", cmake)
+    if not m:
+        sys.exit(f"{ss_repo}@{ss_commit}: no Ableton Link GIT_TAG in CMakeLists.txt")
+    link_tag = m.group(1)
+    _, asio_commit = submodule("Ableton/link", "modules/asio-standalone", link_tag)
+
+    # The spec's Source URLs hardcode these repositories.
+    if ss_repo != "samaaron/supersonic":
+        sys.exit(f"SuperSonic moved to {ss_repo}; update Source1 in the spec")
+
+    spec = replace(spec, r"^(%define supersonic_commit ).*$", ss_commit, "supersonic_commit")
+    spec = replace(spec, r"^(%define link_tag ).*$", link_tag, "link_tag")
+    spec = replace(spec, r"^(%define asio_commit ).*$", asio_commit, "asio_commit")
+    service = replace(service, r'^(\s*<param name="src">supersonic-)[0-9a-f]+(?=\.tar\.gz</param>)',
+                      ss_commit, "cargo_vendor src")
+
+    spec_path.write_text(spec)
+    service_path.write_text(service)
+
+    # obs-refresh --changelog cannot see this bump (the version is in the spec,
+    # which Renovate already rewrote), so add the entry here, in its format.
+    sep = "-" * 67
+    changes_path = pkgdir / "sonic-pi.changes"
+    changes = changes_path.read_text()
+    top_entry = changes.split(sep)[1] if changes.startswith(sep) else changes
+    if version not in top_entry:
+        stamp = time.strftime("%a %b %e %H:%M:%S UTC %Y", time.gmtime())
+        entry = f"{sep}\n{stamp} - {CHANGELOG_AUTHOR}\n\n- Update to {version}\n\n"
+        changes_path.write_text(entry + changes)
+    print(f"sonic-pi {version}: supersonic {ss_commit}, {link_tag}, asio {asio_commit}")
+
+
+if __name__ == "__main__":
+    main()

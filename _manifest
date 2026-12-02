@@ -14,6 +14,7 @@ packages:
   - gcx
   - argo-workflows
   - smartctl_exporter
+  - sonic-pi
   - zsh-autosuggestions
   - zsh-completions
   - zsh-syntax-highlighting

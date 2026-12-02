@@ -20,6 +20,21 @@
       datasourceTemplate: "github-tags",
       versioningTemplate: "semver",
     },
+    {
+      // Packages without obs_scm (sonic-pi: its sources are too large to
+      // commit) pin the release in the spec's Version, marked by a
+      // `# renovate:` comment. The commits that tag pins are re-derived by
+      // tools/sonic-pi-pins in the obs-refresh workflow.
+      customType: "regex",
+      managerFilePatterns: ["/(^|/)[^/]+\\.spec$/"],
+      matchStrings: [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\nVersion:\\s+(?<currentValue>\\S+)",
+      ],
+      // Tags are v5.0.0; the spec carries 5.0.0. The plugin-v* tags in the
+      // same repository do not match, so they are ignored.
+      extractVersionTemplate: "^v(?<version>\\d+\\.\\d+\\.\\d+)$",
+      versioningTemplate: "semver",
+    },
   ],
 
   // The artifact refresh and the OBS build both key off a single pull request,

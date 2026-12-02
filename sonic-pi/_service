@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!-- vim: set ft=xml: -->
+<services>
+  <!-- Unlike the other packages here, sonic-pi does not commit an .obscpio:
+       its sources (~280 MB with the SuperSonic submodule) are far over
+       GitHub's 100 MB file limit. The spec names upstream tarball URLs
+       instead, and download_files fetches them on the OBS server (default
+       mode). `tools/obs-refresh sonic-pi` runs it locally too, since
+       cargo_vendor below needs the SuperSonic tarball. -->
+  <service name="download_files"/>
+  <!-- Vendor SuperSonic's Rust crates for the offline build. cargo_vendor is
+       only useful in manual mode, so vendor.tar.zst is committed. update=false
+       keeps the upstream Cargo.lock: SuperSonic builds with &#45;&#45;locked. -->
+  <service name="cargo_vendor" mode="manual">
+    <param name="src">supersonic-2652a28eb6cb51a4fb696fca2f04b3e073bd26c2.tar.gz</param>
+    <param name="cargotoml">rust/Cargo.toml</param>
+    <param name="update">false</param>
+    <param name="compression">zst</param>
+  </service>
+</services>
