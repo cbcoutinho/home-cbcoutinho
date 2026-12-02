@@ -26,6 +26,7 @@
 %define sp_root %{_prefix}/lib/sonic-pi
 
 Name:           sonic-pi
+# Keep directly above Version: renovate.json5 matches the two lines as a pair.
 # renovate: datasource=github-tags depName=sonic-pi-net/sonic-pi
 Version:        5.0.0
 Release:        0

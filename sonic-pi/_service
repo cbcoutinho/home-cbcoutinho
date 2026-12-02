@@ -10,7 +10,7 @@
   <service name="download_files"/>
   <!-- Vendor SuperSonic's Rust crates for the offline build. cargo_vendor is
        only useful in manual mode, so vendor.tar.zst is committed. update=false
-       keeps the upstream Cargo.lock: SuperSonic builds with &#45;&#45;locked. -->
+       keeps the upstream Cargo.lock: SuperSonic builds with cargo's locked flag. -->
   <service name="cargo_vendor" mode="manual">
     <param name="src">supersonic-2652a28eb6cb51a4fb696fca2f04b3e073bd26c2.tar.gz</param>
     <param name="cargotoml">rust/Cargo.toml</param>

@@ -4,9 +4,10 @@
 Renovate bumps only `Version:` in sonic-pi.spec. The tag in turn pins the
 SuperSonic submodule commit, SuperSonic's CMakeLists.txt pins an Ableton Link
 tag, and Link pins its asio submodule commit, none of which Renovate can follow.
-This looks all three up on GitHub and rewrites the spec's %defines and the
-SuperSonic tarball name in _service, and adds a .changes entry. Run tools/obs-refresh sonic-pi afterwards
-to download the tarballs and regenerate vendor.tar.zst.
+This looks all three up on GitHub, rewrites the spec's %defines and the
+SuperSonic tarball name in _service, and adds a .changes entry. Run
+tools/obs-refresh sonic-pi afterwards to download the tarballs and regenerate
+vendor.tar.zst.
 
 Usage: tools/sonic-pi-pins [package dir, default: sonic-pi]
 Set GITHUB_TOKEN to avoid the anonymous API rate limit.
@@ -82,7 +83,8 @@ def main():
     changes_path = pkgdir / "sonic-pi.changes"
     changes = changes_path.read_text()
     top_entry = changes.split(sep)[1] if changes.startswith(sep) else changes
-    if version not in top_entry:
+    # Whole-version match, so 5.0.1 is not "found" inside 15.0.1.
+    if not re.search(rf"(?<![\d.]){re.escape(version)}(?![\d.])", top_entry):
         stamp = time.strftime("%a %b %e %H:%M:%S UTC %Y", time.gmtime())
         entry = f"{sep}\n{stamp} - {CHANGELOG_AUTHOR}\n\n- Update to {version}\n\n"
         changes_path.write_text(entry + changes)

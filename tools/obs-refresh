@@ -120,12 +120,18 @@ def normalize_tarball(path):
     committed and pushed, which re-triggered the workflow, forever. The member
     mtimes come from the upstream commit, except for parent directories the
     archive has no entry for: extraction creates those "now", so everything is
-    clamped to the newest top-level entry's (upstream) mtime.
+    clamped to the newest top-level entry's (upstream) mtime. cargo_vendor's
+    tarball has no entry even for its top-level rust/ directory, so there the
+    clamp falls back to the newest archive member instead of "now".
     """
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(["tar", "-xaf", path, "-C", tmp], check=True)
+        listing = subprocess.run(["tar", "-taf", path], check=True,
+                                 capture_output=True, text=True).stdout
+        members = {m.rstrip("/") for m in listing.splitlines()}
         top = sorted(os.listdir(tmp))
-        mtime = max(int(os.stat(os.path.join(tmp, t)).st_mtime) for t in top)
+        stamped = [t for t in top if t in members] or sorted(members)
+        mtime = max(int(os.lstat(os.path.join(tmp, t)).st_mtime) for t in stamped)
         subprocess.run(
             ["tar", "--sort=name", "--owner=0", "--group=0", "--numeric-owner",
              "--format=gnu", f"--mtime=@{mtime}", "--clamp-mtime",
