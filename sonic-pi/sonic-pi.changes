@@ -1,4 +1,9 @@
 -------------------------------------------------------------------
+Wed Dec  2 22:02:29 UTC 2026 - Chris Coutinho <chrisbcoutinho@gmail.com>
+
+- Update to 5.0.0
+
+-------------------------------------------------------------------
 Wed Dec  2 22:40:00 UTC 2026 - Chris Coutinho <chrisbcoutinho@gmail.com>
 
 - Require at least the Qt 6 version the package was built against:
