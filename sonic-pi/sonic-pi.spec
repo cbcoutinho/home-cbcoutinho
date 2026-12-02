@@ -152,8 +152,12 @@ for gem in app/server/ruby/vendor/*; do
     cp -a "$gem/lib" %{buildroot}%{sp_root}/$gem/
 done
 find %{buildroot}%{sp_root}/app/server/ruby/vendor -name .gitignore -delete
-# Make shebangs and exec bits agree, with no /usr/bin/env indirection.
-find %{buildroot}%{sp_root}/app/server/ruby -type f | while read -r f; do
+# Gem lib/ trees are libraries and data, never executables: rouge's demos,
+# for one, are sample snippets that merely start with a shebang.
+find %{buildroot}%{sp_root}/app/server/ruby/vendor -type f -exec chmod 0644 {} +
+# Make shebangs and exec bits agree in Sonic Pi's own server files, with no
+# /usr/bin/env indirection.
+find %{buildroot}%{sp_root}/app/server/ruby -path '*/vendor' -prune -o -type f -print | while read -r f; do
     if head -c2 "$f" | grep -q '^#!'; then
         sed -i '1s|^#!/usr/bin/env |#!/usr/bin/|' "$f"
         chmod 0755 "$f"
@@ -188,6 +192,12 @@ missing << P.synthdef_path if Dir.children(P.synthdef_path).empty?
 abort "missing from the buildroot:\n  " + missing.join("\n  ") unless missing.empty?
 puts "every path the server resolves is installed"
 '
+# The shebang rewrite in %%install assumed the interpreters live in /usr/bin.
+if find %{buildroot}%{sp_root}/app/server/ruby -type f -perm -u+x -exec head -qn1 {} + |
+        sort -u | grep -vxE '#!/usr/bin/(ruby|bash|sh)( .*)?'; then
+    echo "unexpected interpreter in a shebang above" >&2
+    exit 1
+fi
 # The server's core, with the vendored gems trimmed to lib/, still loads.
 ruby -e 'require ARGV[0]; puts "core.rb loads"' %{buildroot}%{sp_root}/app/server/ruby/core.rb
 

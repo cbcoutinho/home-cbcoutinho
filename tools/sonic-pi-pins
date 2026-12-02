@@ -55,18 +55,25 @@ def main():
     spec_path, service_path = pkgdir / "sonic-pi.spec", pkgdir / "_service"
     spec, service = spec_path.read_text(), service_path.read_text()
 
-    version = re.search(r"^Version:\s*(\S+)", spec, re.M).group(1)
+    m = re.search(r"^Version:\s*(\d+\.\d+\.\d+)\s*$", spec, re.M)
+    if not m:
+        sys.exit(f"{spec_path}: no X.Y.Z Version: line")
+    version = m.group(1)
     ss_repo, ss_commit = submodule("sonic-pi-net/sonic-pi", "app/external/supersonic", f"v{version}")
     cmake = get(f"https://raw.githubusercontent.com/{ss_repo}/{ss_commit}/CMakeLists.txt")
-    m = re.search(r"GIT_REPOSITORY\s+https://github\.com/Ableton/link\.git\s+GIT_TAG\s+(\S+)", cmake)
+    # A strict tag pattern: the value lands in the spec unquoted.
+    m = re.search(r"GIT_REPOSITORY\s+https://github\.com/Ableton/link\.git\s+GIT_TAG\s+(Link-\d+(?:\.\d+)*)\s",
+                  cmake)
     if not m:
-        sys.exit(f"{ss_repo}@{ss_commit}: no Ableton Link GIT_TAG in CMakeLists.txt")
+        sys.exit(f"{ss_repo}@{ss_commit}: no Link-<version> GIT_TAG for Ableton Link in CMakeLists.txt")
     link_tag = m.group(1)
-    _, asio_commit = submodule("Ableton/link", "modules/asio-standalone", link_tag)
+    asio_repo, asio_commit = submodule("Ableton/link", "modules/asio-standalone", link_tag)
 
     # The spec's Source URLs hardcode these repositories.
     if ss_repo != "samaaron/supersonic":
         sys.exit(f"SuperSonic moved to {ss_repo}; update Source1 in the spec")
+    if asio_repo != "chriskohlhoff/asio":
+        sys.exit(f"Link's asio submodule moved to {asio_repo}; update Source3 in the spec")
 
     spec = replace(spec, r"^(%define supersonic_commit ).*$", ss_commit, "supersonic_commit")
     spec = replace(spec, r"^(%define link_tag ).*$", link_tag, "link_tag")

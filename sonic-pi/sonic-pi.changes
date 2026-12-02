@@ -4,3 +4,5 @@ Wed Dec  2 19:10:00 UTC 2026 - Chris Coutinho <chrisbcoutinho@gmail.com>
 - Initial package of Sonic Pi 5.0.0, built against system Qt 6,
   aubio and libsndfile, with the SuperSonic audio engine, Ableton
   Link 4.0 and its Rust crates vendored for the offline build
+- The rugged gem's C extension is not built, so Sonic Pi's
+  git-backed history of code buffers is unavailable

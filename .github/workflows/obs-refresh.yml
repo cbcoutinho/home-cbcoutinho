@@ -61,7 +61,8 @@ jobs:
           echo "Changed packages: ${packages:-none}"
 
       - name: Re-derive sonic-pi's pinned submodule commits
-        if: contains(steps.changed.outputs.packages, 'sonic-pi')
+        # Space-padded, so a future sonic-pi-extras would not match.
+        if: contains(format(' {0} ', steps.changed.outputs.packages), ' sonic-pi ')
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: ./tools/sonic-pi-pins sonic-pi
