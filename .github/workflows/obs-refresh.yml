@@ -29,7 +29,19 @@ jobs:
     steps:
       - name: Install packaging tooling
         run: |
-          zypper --non-interactive --gpg-auto-import-keys refresh
+          # download.opensuse.org redirects to mirrors, and one mid-sync can
+          # serve a new repomd.xml whose files it lacks ("not found on medium").
+          # Retry, then go to openSUSE's origin server, which never lags.
+          for attempt in 1 2 3; do
+            zypper --non-interactive --gpg-auto-import-keys refresh && break
+            if [ "$attempt" = 3 ]; then
+              echo "::warning::Mirror metadata incomplete; switching to downloadcontent.opensuse.org"
+              sed -i 's|https\?://download\.opensuse\.org|https://downloadcontent.opensuse.org|' /etc/zypp/repos.d/*.repo
+              zypper --non-interactive --gpg-auto-import-keys refresh
+            else
+              sleep 20
+            fi
+          done
           zypper --non-interactive install --no-recommends \
             git python3 go zstd cpio tar gzip \
             rpm-build systemd-rpm-macros \
