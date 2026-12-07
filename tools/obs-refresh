@@ -137,8 +137,8 @@ def normalize_tarball(path):
              "--format=gnu", f"--mtime=@{mtime}", "--clamp-mtime",
              "-caf", path, "-C", tmp, *top],
             check=True,
-            # These are committed to git on every bump; argo-workflows' vendor
-            # tree is ~370 MB, and the default level leaves it over GitHub's
+            # These are committed to git on every bump; a large Go vendor
+            # tree (~370 MB) at the default level ends up over GitHub's
             # 50 MB large-file warning. Only zstd reads this variable.
             env={**os.environ, "ZSTD_CLEVEL": "19", "ZSTD_NBTHREADS": "0"},
         )
