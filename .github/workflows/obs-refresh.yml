@@ -59,7 +59,7 @@ jobs:
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git fetch --quiet origin "${{ github.base_ref }}"
-          changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+          changed=$(git diff --name-only --diff-filter=d "origin/${{ github.base_ref }}...HEAD")
           # A spec change only counts for packages without an .obscpio, whose
           # version lives there; elsewhere the revision is in _service.
           packages=$(
