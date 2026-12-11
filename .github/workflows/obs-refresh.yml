@@ -25,7 +25,7 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     container:
-      image: docker.io/opensuse/tumbleweed:latest@sha256:7c92cceb32616530b72655dcbbc068cd64a18faab839546e5fda3df827b59dbd
+      image: docker.io/opensuse/tumbleweed:latest@sha256:28728c330a3aa94e5ad6cd5db3c1958b558203c96f33c8bc8051df378311c735
     steps:
       - name: Install packaging tooling
         run: |
