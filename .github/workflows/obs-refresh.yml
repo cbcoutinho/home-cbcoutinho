@@ -25,7 +25,7 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     container:
-      image: registry.opensuse.org/opensuse/tumbleweed:20261226.38.358@sha256:bf0608a7134588d4e5f0c191ede1965bd90d3b8e9cc38e6eb83c2202932312ac
+      image: registry.opensuse.org/opensuse/tumbleweed:20261227.38.361@sha256:2ea5b8c2cb378653f2d12d42aab76d304ada815d3339d26033b5940a28a90019
     steps:
       - name: Install packaging tooling
         run: |
