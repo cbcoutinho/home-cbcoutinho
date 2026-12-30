@@ -106,3 +106,14 @@ re-derives the SuperSonic, Ableton Link and asio pins that tag implies, and
 `tools/obs-refresh sonic-pi` to regenerate the vendor tarball. To do it by
 hand, run the same two tools (the second needs `obs-service-download_files`
 and `obs-service-cargo`).
+
+### kestrel's crates are a release asset
+
+Kestrel's vendored Rust crates are over GitHub's 100 MB file limit. On a
+version bump the obs-refresh workflow runs `tools/kestrel-vendor`, which
+uploads them to a `kestrel-vendor-<version>` release of this repository, and
+`download_files` fetches them on the OBS server. Keep the release of the
+version on master: OBS needs it to build.
+
+The first OBS build of a Renovate pull request can fail because it starts
+before the upload is done. The workflow's refresh commit starts another one.

@@ -1,0 +1,4 @@
+# Fetched by download_files (OBS fetches its own copy on the server).
+*.tar.gz
+*.tar.zst
+.osc/
