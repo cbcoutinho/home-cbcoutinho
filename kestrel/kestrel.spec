@@ -54,6 +54,15 @@ read-only mode, and keeps secrets in the system keyring.
 
 %prep
 %autosetup -p1 -a1
+# Point cargo at the vendored crates.
+mkdir -p .cargo
+cat > .cargo/config.toml <<EOF
+[source.crates-io]
+replace-with = "vendored-sources"
+
+[source.vendored-sources]
+directory = "vendor"
+EOF
 
 %build
 # KESTREL_OFFICIAL_BUILD stays unset: it enables the self-updater, which would

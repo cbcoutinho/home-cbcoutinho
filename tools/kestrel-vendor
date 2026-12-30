@@ -29,11 +29,9 @@ else
     tar -xzf "$work/src.tar.gz" -C "$work"
     (
         cd "$work/kestrel-$version"
-        mkdir -p .cargo
-        # cargo prints the config that points the build at vendor/.
-        cargo vendor --locked --quiet > "$work/config.toml"
-        mv "$work/config.toml" .cargo/config.toml
-        tar --sort=name --owner=0 --group=0 --numeric-owner -cf - .cargo vendor |
+        # The spec writes the cargo config that points the build at vendor/.
+        cargo vendor --locked --quiet
+        tar --sort=name --owner=0 --group=0 --numeric-owner -cf - vendor |
             zstd -q -T0 -12 -o "$work/$tag.tar.zst"
     )
     gh release create "$tag" "$work/$tag.tar.zst" --target master --latest=false \
