@@ -44,5 +44,12 @@
       matchManagers: ["custom.regex"],
       commitMessageTopic: "{{depName}}",
     },
+    {
+      // These tags are per architecture: YYYYMMDD.37.N is amd64 and .38.N is
+      // 386, in which the runner's node cannot start. If upstream renumbers,
+      // updates stop: look up the new amd64 series.
+      matchPackageNames: ["registry.opensuse.org/opensuse/tumbleweed"],
+      allowedVersions: "/^\\d{8}\\.37\\.\\d+$/",
+    },
   ],
 }
