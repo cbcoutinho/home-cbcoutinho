@@ -12,6 +12,7 @@
 packages:
   - process-exporter
   - gcx
+  - kestrel
   - smartctl_exporter
   - sonic-pi
   - zsh-autosuggestions

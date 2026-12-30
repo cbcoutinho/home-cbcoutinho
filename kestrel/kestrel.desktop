@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Kestrel
+GenericName=Database and Infrastructure Client
+Comment=Desktop client for databases, queues and clusters
+Exec=kestrel
+Icon=kestrel
+Terminal=false
+Categories=Development;Database;
+Keywords=sql;postgresql;mysql;mongodb;redis;rabbitmq;kubernetes;

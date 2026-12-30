@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!-- vim: set ft=xml: -->
+<services>
+  <!-- The spec names two URLs, which download_files fetches on the OBS server
+       (default mode): upstream's source tarball, and the vendored crates.
+       Those are over GitHub's 100 MB file limit, so tools/kestrel-vendor
+       uploads them as a release asset of this repository instead. -->
+  <service name="download_files"/>
+</services>

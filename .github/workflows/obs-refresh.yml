@@ -12,7 +12,8 @@ on:
   pull_request:
     paths:
       - "*/_service"
-      # sonic-pi has no obs_scm revision; Renovate bumps its spec's Version.
+      # sonic-pi and kestrel have no obs_scm revision; Renovate bumps their
+      # spec's Version.
       - "*/*.spec"
 
 # Pushing with PERSONAL_ACCESS_TOKEN rather than GITHUB_TOKEN is deliberate:
@@ -46,7 +47,8 @@ jobs:
             git python3 go zstd cpio tar gzip \
             rpm-build systemd-rpm-macros \
             obs-service-obs_scm obs-service-set_version obs-service-go_modules \
-            obs-service-download_files obs-service-cargo
+            obs-service-download_files obs-service-cargo \
+            cargo curl gh
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -79,6 +81,14 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: ./tools/sonic-pi-pins sonic-pi
 
+      - name: Publish kestrel's vendored crates
+        # Before the next step, whose download_files fetches the result.
+        if: contains(format(' {0} ', steps.changed.outputs.packages), ' kestrel ')
+        env:
+          GH_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: ./tools/kestrel-vendor kestrel
+
       - name: Regenerate source and vendor artifacts
         if: steps.changed.outputs.packages != ''
         run: |
@@ -91,8 +101,8 @@ jobs:
         if: steps.changed.outputs.packages != ''
         run: |
           for package in ${{ steps.changed.outputs.packages }}; do
-            # Packages without an .obscpio (sonic-pi) need a full Qt and
-            # audio build root; the OBS pull request build covers them.
+            # Packages without an .obscpio (sonic-pi, kestrel) need a large
+            # build root; the OBS pull request build covers them.
             if [ ! -e "$package/$package.obsinfo" ]; then
               echo "$package: skipped, verified by the OBS pull request build"
               continue
